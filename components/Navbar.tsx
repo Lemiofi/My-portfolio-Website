@@ -4,183 +4,250 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import { Menu, X, ArrowUpRight, Sun, Moon } from "lucide-react";
+import { useTheme } from "./ThemeProvider";
+
+const NAV_ITEMS = [
+  { name: "Home", href: "/#home", sectionId: "home" },
+  { name: "About", href: "/#about", sectionId: "about" },
+  { name: "Skills", href: "/#skills", sectionId: "skills" },
+  { name: "Projects", href: "/#projects", sectionId: "projects" },
+  { name: "Experience", href: "/#experience", sectionId: "experience" },
+  { name: "Contact", href: "/#contact", sectionId: "contact" },
+];
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("home");
   const pathname = usePathname();
+  const { theme, toggleTheme, mounted } = useTheme();
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
+      setScrolled(window.scrollY > 24);
     };
     window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Lock body scroll when mobile menu is open
+  // Track active section on homepage
   useEffect(() => {
-    if (mobileMenuOpen) {
-      const originalOverflow = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-      return () => {
-        document.body.style.overflow = originalOverflow;
-      };
+    if (pathname !== "/") {
+      setActiveSection("");
+      return;
     }
+
+    const sectionIds = NAV_ITEMS.map((item) => item.sectionId);
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target?.id) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      {
+        rootMargin: "-30% 0px -45% 0px",
+        threshold: [0.1, 0.25, 0.5],
+      }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [pathname]);
+
+  // Lock body scroll when mobile drawer is open
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = originalOverflow;
+    };
   }, [mobileMenuOpen]);
 
-  // Close mobile menu on Escape key
+  // Close drawer on Escape or desktop resize
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setMobileMenuOpen(false);
-      }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
     };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
-
-  // Close mobile menu on resize to desktop
-  useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth >= 768) {
-        setMobileMenuOpen(false);
-      }
+    const onResize = () => {
+      if (window.innerWidth >= 768) setMobileMenuOpen(false);
     };
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", onResize);
+    };
   }, []);
-
-  const navLinks = [
-    { name: "Work", href: "/#work" },
-    { name: "About", href: "/#about" },
-    { name: "Expertise", href: "/#expertise" },
-    { name: "Articles", href: "/articles" },
-    { name: "Contact", href: "/#contact" },
-  ];
-
-  const handleLinkClick = () => {
-    setMobileMenuOpen(false);
-  };
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled || mobileMenuOpen
-          ? "bg-[#0a0a0c]/90 backdrop-blur-md py-3.5 sm:py-4 border-b border-white/10 shadow-lg shadow-black/20"
-          : "bg-transparent py-4 sm:py-6"
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 flex items-center justify-between">
-        {/* Brand Monogram */}
-        <Link
-          href="/"
-          onClick={handleLinkClick}
-          className="group flex items-center gap-2.5 sm:gap-3"
-          aria-label="Lemiofi Chalchisa Home"
-        >
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-neutral-200 text-[#0a0a0c] font-display font-extrabold text-base sm:text-lg flex items-center justify-center transition-transform duration-300 group-hover:scale-105 group-hover:bg-white shrink-0">
-            LC
-          </div>
-          <div className="flex flex-col">
-            <span className="text-xs sm:text-sm font-semibold tracking-tight text-neutral-100 group-hover:text-white transition-colors truncate max-w-[150px] sm:max-w-none">
-              Lemiofi Chalchisa
-            </span>
-            <span className="text-[9px] sm:text-[10px] tracking-widest text-neutral-400 uppercase font-mono">
-              Software Developer
-            </span>
-          </div>
-        </Link>
-
-        {/* Desktop Navigation Links */}
-        <nav className="hidden md:flex items-center gap-7 lg:gap-8" aria-label="Main Navigation">
-          {navLinks.map((link) => (
-            <Link
-              key={link.name}
-              href={link.href}
-              className="text-xs uppercase tracking-widest text-neutral-400 hover:text-white transition-colors relative py-1 group font-medium"
-            >
-              {link.name}
-              <span className="absolute bottom-0 left-0 w-0 h-[1.5px] bg-neutral-300 transition-all duration-300 group-hover:w-full" />
-            </Link>
-          ))}
-        </nav>
-
-        {/* Desktop CTA Button */}
-        <div className="hidden md:flex items-center gap-4">
+    <header className="fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 pt-3 sm:pt-4 pointer-events-none">
+      <div
+        className={`relative z-50 max-w-6xl mx-auto pointer-events-auto transition-all duration-500 rounded-full border ${
+          scrolled || mobileMenuOpen
+            ? "bg-white/90 dark:bg-[#0a0a0c]/85 backdrop-blur-xl border-black/10 dark:border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.12)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.65)] py-2.5 px-4 sm:px-6"
+            : "bg-white/70 dark:bg-[#0a0a0c]/55 backdrop-blur-md border-black/10 dark:border-white/10 py-3 px-4 sm:px-6"
+        }`}
+      >
+        <div className="flex items-center justify-between gap-3">
+          {/* Brand Monogram */}
           <Link
-            href="/#contact"
-            className="inline-flex items-center gap-2 px-4 lg:px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider bg-white/5 border border-white/10 text-neutral-200 hover:bg-neutral-200 hover:text-[#0a0a0c] transition-all duration-300 group"
+            href="/#home"
+            onClick={() => setMobileMenuOpen(false)}
+            className="group flex items-center gap-2.5 shrink-0"
+            aria-label="Lemiofi Chalchisa Home"
           >
-            <span>GET IN TOUCH</span>
-            <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-[#050505] font-display font-extrabold text-xs sm:text-sm flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
+              LC
+            </div>
+            <div className="flex flex-col leading-tight">
+              <span className="text-xs sm:text-sm font-semibold tracking-tight text-zinc-950 dark:text-white">
+                LEMIOFI
+              </span>
+              <span className="text-[9px] font-mono uppercase tracking-[0.2em] text-zinc-500 dark:text-silver-400">
+                Leroy
+              </span>
+            </div>
           </Link>
-        </div>
 
-        {/* Mobile Menu Button */}
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden p-2 rounded-xl bg-white/5 border border-white/10 text-neutral-100 hover:bg-white/10 active:scale-95 transition-all touch-manipulation"
-          aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-          aria-expanded={mobileMenuOpen}
-        >
-          {mobileMenuOpen ? <X className="w-5 h-5 sm:w-6 sm:h-6" /> : <Menu className="w-5 h-5 sm:w-6 sm:h-6" />}
-        </button>
+          {/* Desktop Floating Nav */}
+          <nav
+            className="hidden md:flex items-center gap-1 lg:gap-1.5"
+            aria-label="Primary Navigation"
+          >
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeSection === item.sectionId;
+              return (
+                <Link
+                  key={item.name}
+                  href={item.href}
+                  className={`relative px-3 py-1.5 rounded-full text-[11px] uppercase tracking-[0.15em] font-mono transition-colors duration-300 ${
+                    isActive
+                      ? "text-white dark:text-[#050505] font-semibold"
+                      : "text-zinc-600 dark:text-silver-400 hover:text-zinc-950 dark:hover:text-white"
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-active-pill"
+                      transition={{
+                        type: "spring",
+                        stiffness: 380,
+                        damping: 32,
+                      }}
+                      className="absolute inset-0 rounded-full bg-zinc-950 dark:bg-white -z-10"
+                    />
+                  )}
+                  {item.name}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Right Controls: Theme Toggle + CTA + Mobile Menu */}
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Dark / Light Mode Toggle */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={
+                theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+              }
+              title={
+                theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"
+              }
+              className="p-2 rounded-full bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/15 text-zinc-900 dark:text-white hover:bg-black/10 dark:hover:bg-white/20 active:scale-95 transition-all"
+            >
+              {mounted && theme === "light" ? (
+                <Moon className="w-4 h-4" />
+              ) : (
+                <Sun className="w-4 h-4" />
+              )}
+            </button>
+
+            <Link
+              href="/#contact"
+              className="hidden md:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[11px] font-mono font-medium uppercase tracking-wider bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/15 text-zinc-950 dark:text-white hover:bg-zinc-950 hover:text-white dark:hover:bg-white dark:hover:text-[#050505] transition-all duration-300 group"
+            >
+              <span>Let&apos;s Talk</span>
+              <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
+
+            {/* Mobile Menu Toggle */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="md:hidden p-2 rounded-full bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/15 text-zinc-950 dark:text-white hover:bg-black/10 dark:hover:bg-white/15 active:scale-95 transition-all"
+              aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
+          </div>
+        </div>
       </div>
 
-      {/* Mobile Drawer & Backdrop */}
+      {/* Mobile Drawer */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <>
-            {/* Backdrop overlay */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
               onClick={() => setMobileMenuOpen(false)}
-              className="md:hidden fixed inset-0 top-[60px] sm:top-[68px] bg-black/60 backdrop-blur-sm z-40"
+              className="md:hidden fixed inset-0 bg-black/50 dark:bg-black/70 backdrop-blur-sm z-40 pointer-events-auto"
               aria-hidden="true"
             />
-
-            {/* Drawer */}
             <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.25, ease: "easeOut" }}
-              className="md:hidden relative z-50 bg-[#0d0e12] border-b border-white/10 px-5 sm:px-6 py-6 flex flex-col gap-5 shadow-2xl max-h-[calc(100vh-4.5rem)] overflow-y-auto"
+              initial={{ opacity: 0, y: -12, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -12, scale: 0.98 }}
+              transition={{ duration: 0.24, ease: "easeOut" }}
+              className="md:hidden relative z-50 mt-2 max-w-6xl mx-auto rounded-3xl bg-white/95 dark:bg-[#101010]/95 backdrop-blur-2xl border border-black/10 dark:border-white/15 p-5 shadow-2xl pointer-events-auto"
             >
-              <div className="flex flex-col gap-1">
-                {navLinks.map((link) => (
-                  <Link
-                    key={link.name}
-                    href={link.href}
-                    onClick={handleLinkClick}
-                    className="text-sm sm:text-base uppercase tracking-wider text-neutral-300 hover:text-white transition-colors py-3 px-2 border-b border-white/5 flex items-center justify-between group active:bg-white/5 rounded-lg"
-                  >
-                    <span>{link.name}</span>
-                    <ArrowUpRight className="w-4 h-4 text-neutral-500 group-hover:text-neutral-200 transition-colors" />
-                  </Link>
-                ))}
-              </div>
+              <nav className="flex flex-col gap-1" aria-label="Mobile Navigation">
+                {NAV_ITEMS.map((item) => {
+                  const isActive = activeSection === item.sectionId;
+                  return (
+                    <Link
+                      key={item.name}
+                      href={item.href}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={`flex items-center justify-between py-3 px-4 rounded-2xl text-xs uppercase font-mono tracking-[0.18em] transition-colors ${
+                        isActive
+                          ? "bg-zinc-950 dark:bg-white text-white dark:text-[#050505] font-bold"
+                          : "text-zinc-700 dark:text-silver-300 hover:bg-black/5 dark:hover:bg-white/5 hover:text-zinc-950 dark:hover:text-white"
+                      }`}
+                    >
+                      <span>{item.name}</span>
+                      <ArrowUpRight className="w-4 h-4 opacity-70" />
+                    </Link>
+                  );
+                })}
+              </nav>
 
-              <div className="pt-2">
+              <div className="mt-4 pt-4 border-t border-black/10 dark:border-white/10 flex items-center justify-between text-[11px] font-mono text-zinc-500 dark:text-silver-400">
+                <span>{theme === "dark" ? "Dark Mode" : "Light Mode"}</span>
                 <Link
-                  href="/#contact"
-                  onClick={handleLinkClick}
-                  className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-neutral-200 text-[#0a0a0c] font-bold text-xs uppercase tracking-wider hover:bg-white active:scale-[0.98] transition-all"
+                  href="/articles"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-zinc-950 dark:text-white underline underline-offset-4"
                 >
-                  <span>GET IN TOUCH</span>
-                  <ArrowUpRight className="w-4 h-4" />
+                  Articles ↗
                 </Link>
-              </div>
-
-              <div className="pt-3 border-t border-white/5 flex items-center justify-between text-[11px] font-mono text-neutral-500">
-                <span>Lemiofi Chalchisa</span>
-                <span>Software Developer</span>
               </div>
             </motion.div>
           </>

@@ -1,36 +1,72 @@
 import type { Metadata, Viewport } from "next";
+import { Inter, Syne, Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import { ThemeProvider } from "@/components/ThemeProvider";
+import MotionProvider from "@/components/MotionProvider";
+import CustomCursor from "@/components/CustomCursor";
+import Preloader from "@/components/Preloader";
+import FloatingCreatures from "@/components/FloatingCreatures";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const syne = Syne({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  variable: "--font-syne",
+  display: "swap",
+});
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["500", "700"],
+  variable: "--font-space",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-mono",
+  display: "swap",
+});
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  themeColor: "#0a0a0c",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#050505" },
+    { media: "(prefers-color-scheme: light)", color: "#f4f4f7" },
+  ],
 };
 
 export const metadata: Metadata = {
-  title: "Lemiofi Chalchisa — Software Engineer & Co-Founder of Liq Academy",
+  title:
+    "Lemiofi Chalchisa (Leroy) — Software Engineering Student, Digital Marketer & Content Creator",
   description:
-    "Official portfolio of Lemiofi Chalchisa — Software Engineer and Co-Founder of Liq Academy (an online education platform for Ethiopian universities). Combining technology, creativity, and education to build impactful digital solutions.",
+    "Interactive 3D portfolio of Lemiofi Chalchisa (Leroy) — Software Engineering Student, Digital Marketer, Content Creator, and Co-Founder & CEO of LIQ Solutions. Exploring the intersection of technology, creativity, and entrepreneurship.",
   keywords: [
     "Lemiofi Chalchisa",
-    "Software Engineer",
-    "Co-Founder of Liq Academy",
-    "Liq Academy",
-    "Online Education Platform",
-    "Ethiopian Universities",
-    "Ethiopian Higher Education",
-    "Web Development",
-    "Digital Solutions",
-    "Complaint Request Management System",
+    "Leroy",
+    "Software Engineering Student",
+    "Digital Marketer",
+    "Content Creator",
+    "LIQ Solutions",
+    "3D Portfolio",
+    "Creative Developer",
   ],
   authors: [{ name: "Lemiofi Chalchisa" }],
   creator: "Lemiofi Chalchisa",
   openGraph: {
-    title: "Lemiofi Chalchisa — Software Engineer & Co-Founder of Liq Academy",
+    title:
+      "Lemiofi Chalchisa — Software Engineering Student, Digital Marketer & Content Creator",
     description:
-      "Combining technology, creativity, and strategy to build meaningful digital experiences and solutions.",
-    url: "https://lemiofi.com",
+      "Building Ideas. Creating Experiences. Exploring the intersection of technology, creativity, digital marketing, and entrepreneurship.",
+    url: "https://lemiofichalchisa.vercel.app",
     siteName: "Lemiofi Chalchisa Portfolio",
     locale: "en_US",
     type: "website",
@@ -46,9 +82,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark scroll-smooth">
-      <body className="bg-[#0a0a0c] text-[#f4f0ea] antialiased selection:bg-[#d4d4d8] selection:text-[#0a0a0c]">
-        {children}
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`dark ${inter.variable} ${syne.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="bg-[#f4f4f7] dark:bg-[#050505] text-zinc-950 dark:text-white antialiased">
+        <ThemeProvider>
+          <MotionProvider>
+            <Preloader />
+            <FloatingCreatures />
+            <CustomCursor />
+            {children}
+          </MotionProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

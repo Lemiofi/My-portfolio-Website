@@ -5,11 +5,13 @@ export interface Project {
   subtitle: string;
   category: string;
   year: string;
+  status: "Completed" | "Ongoing";
   role: string;
   team: string;
   featured: boolean;
   summary: string;
   fullDescription: string;
+  contribution: string;
   technologies: string[];
   keyFeatures: string[];
   challenge: string;
@@ -24,9 +26,11 @@ export const PROJECTS: Project[] = [
     id: "complaint-request-management-system",
     slug: "complaint-request-management-system",
     title: "Complaint Request Management System",
-    subtitle: "A collaborative digital platform for handling organizational complaint requests efficiently.",
+    subtitle:
+      "A collaborative digital platform for handling organizational complaint requests efficiently.",
     category: "Software Engineering & Team Collaboration",
     year: "2024",
+    status: "Completed",
     role: "Software Development & Team Collaboration",
     team: "Collaborative Team Project",
     featured: true,
@@ -34,6 +38,8 @@ export const PROJECTS: Project[] = [
       "A collaborative software project designed to help organize, manage, and handle complaint requests more efficiently through a structured digital system.",
     fullDescription:
       "The Complaint Request Management System was developed in collaboration with a team to address operational bottlenecks in handling user complaints and support tickets. The solution streamlines request ingestion, categorization, status tracking, and resolution workflows for administrative efficiency.",
+    contribution:
+      "Collaborated with the engineering team on feature implementation, UI development, ticket workflow structuring, and system logic optimization.",
     technologies: [
       "Web Application Development",
       "Database Architecture",
@@ -56,34 +62,41 @@ export const PROJECTS: Project[] = [
       "Lemiofi actively contributed to team discussions, feature implementation, interface development, and system logic optimization as part of a collaborative software team effort.",
   },
   {
-    id: "liq-academy-platform",
-    slug: "liq-academy-platform",
-    title: "Liq Academy — Online Education Platform",
-    subtitle: "An online education platform for Ethiopian universities.",
-    category: "EdTech & University Education",
-    year: "2024 - Present",
-    role: "Co-Founder & Lead Developer",
-    team: "Liq Academy",
+    id: "liq-solutions",
+    slug: "liq-solutions",
+    title: "LIQ Solutions — Technology & Innovation Company",
+    subtitle:
+      "Ethiopian technology built for real progress: digital products, professional digital services, and AI-driven solutions.",
+    category: "Technology, Digital Services & AI Solutions",
+    year: "2024 — Present",
+    status: "Ongoing",
+    role: "Co-Founder & CEO",
+    team: "LIQ Solutions",
     featured: true,
     summary:
-      "Co-founded by Lemiofi Chalchisa, Liq Academy is an online education platform for Ethiopian universities, dedicated to providing organized academic resources, exam guides, and peer mentorship.",
+      "Co-Founded by Lemiofi Chalchisa (CEO), LIQ Solutions is an Ethiopian technology and innovation company developing digital products, professional digital services, and AI-driven solutions that help businesses and people move forward.",
     fullDescription:
-      "Co-founded by Lemiofi Chalchisa, Liq Academy is an online education platform for Ethiopian universities. Higher education presents rigorous academic demands, evolving curricula, and resource limitations. Liq Academy solves this by delivering structured, high-yield study resources, lecture breakdowns, and comprehensive preparation materials to help university students excel academically and build lasting foundations throughout their academic journey.",
+      "As Co-Founder & CEO of LIQ Solutions, Lemiofi leads an Ethiopian technology and innovation company focused on building practical digital products, professional digital services, and AI-driven solutions tailored to help businesses and people move forward.",
+    contribution:
+      "Co-Founder & CEO leading product vision, full-stack web engineering, digital brand strategy, creative direction, and AI-driven solution architecture.",
     technologies: [
-      "Online Education Platform",
-      "Ethiopian University Curriculum",
       "Full-Stack Web Development",
-      "Educational Media & Tutorials",
-      "Student Community & Mentorship",
+      "Digital Products & Services",
+      "AI-Driven Solutions",
+      "Creative Direction & Branding",
+      "Digital Marketing Strategy",
     ],
     keyFeatures: [
-      "Curated digital study guides tailored to Ethiopian university course modules.",
-      "Midterm and final exam walkthroughs, practice assessments, and step-by-step problem explanations.",
-      "High-accessibility, fast-loading online platform designed for students across all Ethiopian campuses.",
-      "Supportive student community connecting learners with university mentors and top achievers.",
+      "Custom digital products engineered for reliability, speed, and real-world impact.",
+      "Professional digital services spanning web platforms, design, and brand growth.",
+      "AI-driven workflows and automation helping businesses operate smarter.",
+      "Ethiopian-built innovation focused on measurable progress for businesses and communities.",
     ],
-    challenge: "Students across Ethiopian universities face demanding academic transitions with scattered course materials, heavy modular workloads, and limited centralized study guidance.",
-    solution: "Co-founded Liq Academy as a dedicated online education platform providing organized, high-quality educational resources, tutorials, and mentorship for Ethiopian universities.",
-    collaborationDetails: "Co-founded and developed by Lemiofi Chalchisa, collaborating with academic contributors, co-founders, and a nationwide network across Ethiopian universities.",
+    challenge:
+      "Businesses and growing initiatives often struggle to bridge modern software engineering, cohesive creative branding, and practical AI adoption under one unified strategy.",
+    solution:
+      "Co-founded LIQ Solutions to unite digital product engineering, professional digital services, and AI-driven solutions into one cohesive innovation company.",
+    collaborationDetails:
+      "Co-founded and led by Lemiofi Chalchisa as CEO, driving engineering, creative direction, and venture partnerships.",
   },
 ];

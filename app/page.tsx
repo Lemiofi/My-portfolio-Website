@@ -1,22 +1,22 @@
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
 import AboutSection from "@/components/AboutSection";
-import ExpertiseSection from "@/components/ExpertiseSection";
-import SelectedWorkSection from "@/components/SelectedWorkSection";
-import CurrentRoleSection from "@/components/CurrentRoleSection";
+import SkillsSection from "@/components/SkillsSection";
+import ProjectsSection from "@/components/ProjectsSection";
+import ExperienceSection from "@/components/ExperienceSection";
 import ArticlesSection from "@/components/ArticlesSection";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-[#0a0a0c] text-neutral-100 selection:bg-neutral-300 selection:text-[#0a0a0c]">
+    <main className="min-h-screen bg-[#f4f4f7] dark:bg-[#050505] text-zinc-950 dark:text-white transition-colors duration-300">
       <Navbar />
       <HeroSection />
       <AboutSection />
-      <ExpertiseSection />
-      <SelectedWorkSection />
-      <CurrentRoleSection />
+      <SkillsSection />
+      <ProjectsSection />
+      <ExperienceSection />
       <ArticlesSection />
       <ContactSection />
       <Footer />
